@@ -42,7 +42,7 @@ h1{font-size:clamp(30px,8vw,42px);line-height:1.05;margin:8px 0}.sub{color:var(-
     </div>
     <div class="actions"><button class="primary" id="reset">Reset today's checks</button></div>
   </section>
-  <section class="card"><p class="quote">“You don't need a perfect day. You just need to keep your promises to yourself, one at a time.”</p></section>
+  <section class="card" id="reminders"><h2 class="section-title">Daily reminders</h2><p class="hint">Get four check-ins on your phone, even when this app is closed.</p><div class="small" id="push-status" role="status">Notifications are not enabled yet.</div><div class="actions"><button class="primary" id="enable-reminders" type="button">Enable phone reminders</button><button id="copy-subscription" type="button" disabled>Copy setup data</button></div><textarea id="subscription-output" aria-label="Push subscription setup data" readonly hidden style="width:100%;min-height:110px;margin-top:12px;padding:10px;border-radius:10px;background:#0b1220;color:#f4f7fb;border:1px solid var(--line);font:12px/1.4 ui-monospace,monospace"></textarea><p class="hint" id="push-next-step" hidden style="margin-top:10px">Copy this data, then save it in GitHub as the Actions secret <strong>PUSH_SUBSCRIPTION_JSON</strong>. Do not post it publicly.</p><p class="hint" style="margin-top:12px">Reminder times: 7:00 AM · 1:30 PM · 6:30 PM · 9:30 PM (IST).</p></section><section class="card"><p class="quote">“You don't need a perfect day. You just need to keep your promises to yourself, one at a time.”</p></section>
   <p class="foot">Your progress is saved on this device. The checklist starts fresh each day.</p>
 </main>
 <script>
@@ -59,4 +59,4 @@ document.getElementById('reset').addEventListener('click',()=>{if(confirm("Reset
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
-</body></html>
+<script src="./push-config.js" defer></script><script src="./push-client.js" defer></script></body></html>
