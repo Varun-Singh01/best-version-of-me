@@ -1,0 +1,45 @@
+name: Daily phone reminders
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions cron uses UTC. These are 7:00 AM, 1:30 PM,
+    # 6:30 PM and 9:30 PM in India (UTC+5:30).
+    - cron: "30 1 * * *"
+    - cron: "0 8 * * *"
+    - cron: "0 13 * * *"
+    - cron: "0 16 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install web-push
+        run: npm install --no-save web-push
+      - name: Choose reminder
+        id: slot
+        shell: bash
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 1 * * *") echo "name=morning" >> "$GITHUB_OUTPUT" ;;
+            "0 8 * * *") echo "name=afternoon" >> "$GITHUB_OUTPUT" ;;
+            "0 13 * * *") echo "name=evening" >> "$GITHUB_OUTPUT" ;;
+            "0 16 * * *") echo "name=night" >> "$GITHUB_OUTPUT" ;;
+            *) echo "name=morning" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Send phone notification
+        env:
+          PUSH_SUBSCRIPTION_JSON: ${{ secrets.PUSH_SUBSCRIPTION_JSON }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          REMINDER_SLOT: ${{ steps.slot.outputs.name }}
+        run: node send-reminder.cjs
