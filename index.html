@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="A simple daily consistency tracker for building better habits.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>Best Version of Me — Daily Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--text:#f4f7fb;--muted:#a9b7ca;--line:#2a3a52;--accent:#a7e0c2;--accentText:#10251d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2a40 0%,var(--bg) 55%);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh;padding:24px 16px 40px}
+main{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 22px}.eyebrow{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:700}.date{font-size:13px;color:var(--muted)}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.05;margin:8px 0}.sub{color:var(--muted);margin:10px 0 22px}
+.card{background:linear-gradient(145deg,rgba(27,41,64,.97),rgba(20,31,49,.97));border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.progress-head{display:flex;justify-content:space-between;align-items:end;gap:10px}.percent{font-size:38px;font-weight:800;letter-spacing:-.04em}.small{font-size:13px;color:var(--muted)}.track{height:10px;background:#29384e;border-radius:20px;overflow:hidden;margin:12px 0 5px}.fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s}
+.section-title{font-size:18px;font-weight:750;margin:0 0 4px}.hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+.habit{display:flex;align-items:center;gap:13px;padding:14px 2px;border-top:1px solid var(--line);cursor:pointer;min-height:58px}.habit:first-of-type{border-top:0}.habit input{appearance:none;width:23px;height:23px;border:1.7px solid #71839c;border-radius:7px;flex:none;margin:0;display:grid;place-items:center}.habit input:checked{background:var(--accent);border-color:var(--accent)}.habit input:checked:after{content:"✓";font-weight:900;color:var(--accentText);font-size:16px}.habit span{flex:1}.habit input:checked+span{color:#91a2b8;text-decoration:line-through}
+.quote{color:#dce7f3;font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:1px solid var(--line);border-radius:13px;padding:12px 15px;font:inherit;font-weight:700;background:var(--panel2);color:var(--text);cursor:pointer}button.primary{background:var(--accent);color:var(--accentText);border-color:var(--accent)}button:active{transform:scale(.98)}.foot{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="eyebrow">PROJECT · BEST VERSION OF ME</div><div class="date" id="date"></div></div>
+  <h1>Small steps.<br>Better life.</h1>
+  <p class="sub">A fresh page every day. Focus on showing up, not being perfect.</p>
+  <section class="card" aria-live="polite">
+    <div class="progress-head"><div><div class="small">TODAY'S PROGRESS</div><div class="percent" id="percent">0%</div></div><div class="small" id="count">0 of 7 completed</div></div>
+    <div class="track"><div class="fill" id="fill"></div></div><div class="small" id="message">Start with one small win.</div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">Daily consistency</h2><p class="hint">Tick each habit when you've done it.</p>
+    <div id="habits">
+      <label class="habit"><input type="checkbox" data-id="0"><span>Wake up at a consistent time</span></label>
+      <label class="habit"><input type="checkbox" data-id="1"><span>Make my bed and organize my space</span></label>
+      <label class="habit"><input type="checkbox" data-id="2"><span>Complete my main study or career task</span></label>
+      <label class="habit"><input type="checkbox" data-id="3"><span>Do some physical activity</span></label>
+      <label class="habit"><input type="checkbox" data-id="4"><span>Learn something useful</span></label>
+      <label class="habit"><input type="checkbox" data-id="5"><span>Spend quality time away from screens</span></label>
+      <label class="habit"><input type="checkbox" data-id="6"><span>Plan tomorrow before sleeping</span></label>
+    </div>
+    <div class="actions"><button class="primary" id="reset">Reset today's checks</button></div>
+  </section>
+  <section class="card"><p class="quote">“You don't need a perfect day. You just need to keep your promises to yourself, one at a time.”</p></section>
+  <p class="foot">Your progress is saved on this device. The checklist starts fresh each day.</p>
+</main>
+<script>
+const KEY='best-version-daily-tracker-v1';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+document.getElementById('date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){state=null}
+if(!state||state.date!==today())state={date:today(),done:[]};
+const boxes=[...document.querySelectorAll('input[type=checkbox]')];
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function render(){boxes.forEach(b=>b.checked=state.done.includes(Number(b.dataset.id)));const n=state.done.length,p=Math.round(n/boxes.length*100);document.getElementById('percent').textContent=p+'%';document.getElementById('count').textContent=`${n} of ${boxes.length} completed`;document.getElementById('fill').style.width=p+'%';document.getElementById('message').textContent=p===100?'All seven habits completed. Great work!':n===0?'Start with one small win.':p>=50?'Good momentum. Keep going.':'Every small win counts.'}
+boxes.forEach(b=>b.addEventListener('change',()=>{const id=Number(b.dataset.id);state.done=b.checked?[...new Set([...state.done,id])]:state.done.filter(x=>x!==id);save()}));
+document.getElementById('reset').addEventListener('click',()=>{if(confirm("Reset today's checklist?")){state={date:today(),done:[]};save()}});
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
